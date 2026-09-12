@@ -1,0 +1,13 @@
+wallet_id,display_name,aliases,funder,tags
+0xAAA1,whale_alpha,alpha.eth|WhaleAlpha,,lead
+0xBBB2,whale_beta,beta.sol,,lead
+0xCCC3,whale_gamma,gamma.eth,,lead
+0xDDD4,whale_delta,delta.sol,,lead
+0xEEE5,whale_echo,,,lead
+0x1111,retail_sam,sam.eth,,retail
+0x0000,bot_spam,spam.sol,,bot
+0xS001,sybil_1,,0xFUND,sybil
+0xS002,sybil_2,,0xFUND,sybil
+0xS003,sybil_3,,0xFUND,sybil
+0xS004,sybil_4,,0xFUND,sybil
+0xFUND,funder_main,0xFUNDER,,funder
