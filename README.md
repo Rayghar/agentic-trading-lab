@@ -4,6 +4,10 @@ Offline playground for LLM-style trading agents. Prototype a `TradingAgent`,
 walk it over OHLCV bars, compare against buy-and-hold, and step a paper broker
 — no broker keys and no model API required.
 
+A **paper-live** mode can pull real Yahoo Finance OHLCV and walk the same
+simulated portfolio. It is **PAPER ONLY — NO REAL ORDERS**: there is no
+Alpaca/Robinhood path and no way to send a live broker order from this repo.
+
 This is a focused local MVP inspired by the open-source Agentic Trading Lab
 idea (prototype agents, backtests, paper simulations). It is **not** a clone of
 the upstream project.
@@ -17,14 +21,17 @@ memecoin sniping, no execution advice.
 
 - **Agents** — `TradingAgent` ABC, deterministic `MovingAverageCrossoverAgent`,
   an offline `MockLLMAgent`, and `CopyFlowAgent` (consumes Radar alerts)
-- **Market data** — CSV loader and geometric Brownian motion generator; sample
-  daily bars for AAPL / MSFT are bundled
+- **Market data** — CSV loader, geometric Brownian motion generator, and an
+  optional Yahoo Finance fetcher (`[live]` extra); sample daily bars for
+  AAPL / MSFT are bundled
 - **Backtest engine** — walk-forward fills with commission and slippage,
   equity curve, trade / decision logs, and a buy-and-hold baseline
 - **Paper broker** — snapshot → submit → advance API over the same bars
+- **Paper-live** — real Yahoo OHLCV → MA agent (or any `TradingAgent`) through
+  a simulated `PaperBroker` walk with risk caps. **No real orders.**
 - **Wallet Radar** — synthetic registry, fill tape (memory or sqlite),
   provenance tags, wallet scores, burst/exit alerts
-- **CLI demos** — MA agent on sample OHLCV, and Radar on sample fills
+- **CLI demos** — MA agent on sample OHLCV, Radar on sample fills, paper-live on Yahoo
 
 ## Install
 
@@ -33,18 +40,26 @@ cd /workspace/agentic-trading-lab
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
+# optional: Yahoo Finance fetcher for paper-live (still no broker)
+pip install -e ".[dev,live]"
 ```
 
-Python 3.11+ is required. Runtime depends only on the standard library;
-`pytest` is the sole dev extra. On PEP 668 (externally managed) systems a
-virtualenv is required — bare `pip install` will be refused by the OS.
+Python 3.11+ is required. The core runtime depends only on the standard
+library; `pytest` is the dev extra and `yfinance` is the optional `[live]`
+extra. Offline demos and tests never import yfinance. On PEP 668
+(externally managed) systems a virtualenv is required — bare `pip install`
+will be refused by the OS.
 
 ## Demo
 
 ```bash
 python -m agentic_trading_lab.demo
 python -m agentic_trading_lab.radar_demo
+python -m agentic_trading_lab.live_paper --symbols AAPL,MSFT --period 3mo
 ```
+
+`live_paper` needs the `[live]` extra and a network path to Yahoo. It still
+only writes to an in-memory paper book.
 
 ## Tests
 
@@ -52,7 +67,53 @@ python -m agentic_trading_lab.radar_demo
 pytest -q
 ```
 
-All tests are offline and do not touch the network.
+All tests are offline and do not touch the network. Paper-live tests inject
+a mock fetcher; yfinance is never called from pytest.
+
+
+## Paper live (real data, simulated book)
+
+**PAPER ONLY — NO REAL ORDERS.**
+
+`PaperLiveSession` downloads real OHLCV via `yfinance` and walks it through
+the existing `PaperBroker` / `Portfolio` path. Fills are simulated (commission
++ slippage on an in-memory book). There is no Alpaca, Robinhood, or any other
+broker client in this repository. Offline demos (`demo`, `radar_demo`, CSV /
+GBM loaders) are unchanged and do not import yfinance.
+
+Hard risk caps (defaults in parentheses) reject or clip agent decisions
+before they reach the paper book:
+
+| cap | default | effect |
+|---|---|---|
+| `max_position_pct` | 25% | per-symbol notional vs equity; oversized BUYs are clipped |
+| `max_daily_loss_pct` | 3% | new BUYs rejected after this loss vs prior session-day equity |
+| `max_trades_per_day` | 10 | further BUY/SELL intents that day become HOLD |
+
+```bash
+python -m agentic_trading_lab.live_paper \
+  --symbols AAPL,MSFT --cash 100000 --fast 5 --slow 20 --period 3mo
+# --period also accepts a day count: --period 90   or   --days 90
+```
+
+```python
+from agentic_trading_lab.engine import PaperLiveSession, RiskLimits
+
+session = PaperLiveSession(
+    symbols=["AAPL", "MSFT"],
+    initial_cash=100_000.0,
+    fast=5,
+    slow=20,
+    period="3mo",
+    limits=RiskLimits(max_position_pct=0.25, max_daily_loss_pct=0.03),
+)
+result = session.run()  # fetches Yahoo bars; inject fetcher=... in tests
+print(result.banner, result.metrics, result.final_equity)
+```
+
+Every CLI printout repeats `PAPER ONLY — NO REAL ORDERS`. If yfinance is
+missing or the download fails, the process exits with a clear error and
+still places no orders.
 
 ## Wallet Radar (research / paper)
 
@@ -117,12 +178,13 @@ broker.advance()
 ```
 agentic_trading_lab/
   agents/          # TradingAgent, MA crossover, mock LLM, CopyFlow
-  data/            # CSV loader, GBM generator, sample_ohlcv.csv
-  engine/          # backtest, metrics, paper broker
+  data/            # CSV loader, GBM generator, Yahoo fetcher, sample_ohlcv.csv
+  engine/          # backtest, metrics, paper broker, paper-live + risk caps
   radar/           # resolver, tape, provenance, judge, burst, exits
   radar/data/      # synthetic wallets.csv + fills.csv
-  demo.py          # CLI demo (MA backtest)
-  radar_demo.py    # CLI demo (Radar pipeline)
+  demo.py          # CLI demo (MA backtest, offline)
+  radar_demo.py    # CLI demo (Radar pipeline, offline)
+  live_paper.py    # CLI paper-live (Yahoo OHLCV, simulated book only)
 tests/
 ```
 

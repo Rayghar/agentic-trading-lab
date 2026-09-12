@@ -1,0 +1,50 @@
+Crumb fetch rate-limited (HTTP 429), continuing without crumb
+================================================================
+PAPER ONLY — NO REAL ORDERS
+Simulated portfolio only. No broker connection. No real money. No orders.
+================================================================
+
+=== Agentic Trading Lab — paper-live ===
+agent          : ma-crossover (fast=5 slow=20)
+symbols        : AAPL, MSFT
+source         : Yahoo Finance (OHLCV only)  period=3mo interval=1d
+bars           : 63  window=2026-06-12 → 2026-09-11
+initial cash   : $100,000.00
+risk caps      : max_position=25%  max_daily_loss=3%  max_trades/day=10
+
+Paper-live (risk-capped, simulated)
+  total return : 4.29%
+  max drawdown : 1.99%
+  sharpe       : 2.721
+  trade count  : 2
+  final equity : $104,289.17
+
+Buy-and-hold baseline (AAPL)
+  total return : 14.06%
+  max drawdown : 11.05%
+  sharpe       : 1.855
+  trade count  : 1
+  final equity : $114,058.42
+
+Equity (last 5):
+  2026-09-04  $103,500.43
+  2026-09-08  $102,871.80
+  2026-09-09  $102,671.49
+  2026-09-10  $103,641.81
+  2026-09-11  $104,289.17
+
+Recent decisions:
+  2026-06-12  hold  AAPL    size=    0.0000  Not enough history for 20-bar slow MA (1 bars available).
+  2026-06-12  hold  MSFT    size=    0.0000  Not enough history for 20-bar slow MA (1 bars available).
+  2026-06-15  hold  AAPL    size=    0.0000  Not enough history for 20-bar slow MA (2 bars available).
+  2026-07-30  buy   MSFT    size=   55.5244  Bullish crossover: fast SMA(5)=400.4042 crossed above slow SMA(20)=392.4158. [clipped to 25% position cap]
+  2026-08-25  buy   AAPL    size=   82.4979  Bullish crossover: fast SMA(5)=311.5440 crossed above slow SMA(20)=311.3920. [clipped to 25% position cap]
+
+Trades (paper fills only):
+  2026-07-30  buy   55.5244 MSFT @ 450.4775  comm=25.01
+  2026-08-25  buy   82.4979 AAPL @ 310.0549  comm=25.58
+
+Rejected by risk guard:
+  (none)
+
+PAPER ONLY — NO REAL ORDERS

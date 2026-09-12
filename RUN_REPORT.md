@@ -1,8 +1,9 @@
 # Agentic Trading Lab — run report
 
-Local MVP built under `/workspace/agentic-trading-lab`. Offline only; no
+Local MVP built under `/workspace/agentic-trading-lab`. Offline core; no
 Open-Finance-Lab/AgenticTrading clone, no broker/LLM keys, no live chain RPC.
-v0.2.0 adds a wallet **Radar** research pipeline (synthetic copy-flow signals).
+v0.2.0 added wallet **Radar**. v0.3.0 adds **paper-live**: real Yahoo OHLCV
+into a simulated book only — **PAPER ONLY — NO REAL ORDERS**.
 
 ## Layout
 
@@ -11,13 +12,15 @@ v0.2.0 adds a wallet **Radar** research pipeline (synthetic copy-flow signals).
 ├── LICENSE                          MIT
 ├── README.md
 ├── RUN_REPORT.md                    this file
-├── pyproject.toml                   package + dev=["pytest"]; scripts lab + radar
+├── pyproject.toml                   package + extras dev/live; scripts lab + radar + live
+├── LIVE_PAPER_RUN.txt               captured paper-live stdout (Yahoo AAPL/MSFT)
 ├── agentic_trading_lab/
-│   ├── __init__.py                  v0.2.0; exports CopyFlowAgent
+│   ├── __init__.py                  v0.3.0
 │   ├── __main__.py                  python -m agentic_trading_lab
 │   ├── types.py                     Bar, Decision, Snapshot, Trade, MarketData, Side
-│   ├── demo.py                      CLI MA-crossover demo
-│   ├── radar_demo.py                CLI Radar demo
+│   ├── demo.py                      CLI MA-crossover demo (offline)
+│   ├── radar_demo.py                CLI Radar demo (offline)
+│   ├── live_paper.py                CLI paper-live (Yahoo OHLCV, simulated book)
 │   ├── agents/
 │   │   ├── base.py                  TradingAgent ABC (decide → Decision)
 │   │   ├── ma_crossover.py          MovingAverageCrossoverAgent
@@ -26,12 +29,14 @@ v0.2.0 adds a wallet **Radar** research pipeline (synthetic copy-flow signals).
 │   ├── data/
 │   │   ├── loader.py                CSV + bundled sample
 │   │   ├── synthetic.py             geometric Brownian motion OHLCV
+│   │   ├── yahoo.py                 optional yfinance OHLCV (data only; graceful errors)
 │   │   └── sample_ohlcv.csv         80 daily bars, AAPL + MSFT (2024-01-02 → 2024-04-22)
 │   ├── engine/
 │   │   ├── portfolio.py             cash/positions, commission, slippage, no-short
 │   │   ├── backtest.py              walk-forward + buy-and-hold baseline
 │   │   ├── metrics.py               total return, max DD, Sharpe-like, trade count
-│   │   └── paper.py                 PaperBroker: snapshot → submit → advance
+│   │   ├── paper.py                 PaperBroker: snapshot → submit → advance
+│   │   └── live_paper.py            PaperLiveSession + RiskGuard caps
 │   └── radar/
 │       ├── types.py                 Fill, TaggedFill, WalletScore, BurstAlert, ExitAlert
 │       ├── resolver.py              display/alias → canonical wallet id
@@ -45,7 +50,7 @@ v0.2.0 adds a wallet **Radar** research pipeline (synthetic copy-flow signals).
 │       └── data/
 │           ├── wallets.csv          12 synthetic profiles (leads, retail, sybils)
 │           └── fills.csv            50 synthetic fills
-└── tests/                           original suite + radar unit/integration/demo
+└── tests/                           original suite + radar + paper-live/yahoo (mocked)
 ```
 
 ## Commands
@@ -57,22 +62,24 @@ Bare `pip install -e ".[dev]"` is refused by the OS.
 cd /workspace/agentic-trading-lab
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev,live]"
 pytest -q
 python -m agentic_trading_lab.demo
 python -m agentic_trading_lab.radar_demo
+python -m agentic_trading_lab.live_paper --symbols AAPL,MSFT --period 3mo
 ```
 
 Used interpreter: `/workspace/agentic-trading-lab/.venv/bin/python`.
 
 ## pytest
 
-76 tests, all green, offline, no network.
+101 tests, all green. Offline; paper-live/yahoo tests use a mock fetcher
+(no network, no yfinance download).
 
 ```
 $ .venv/bin/pytest -q
-........................................................................ [ 94%]
-....                                                                     [100%]
+........................................................................ [ 71%]
+.............................                                            [100%]
 ```
 
 Collected by file:
@@ -93,7 +100,9 @@ Collected by file:
 | tests/test_radar_copy_flow.py | 6 |
 | tests/test_radar_integration.py | 4 |
 | tests/test_radar_demo.py | 1 |
-| **total** | **76** |
+| tests/test_live_paper.py | 17 |
+| tests/test_yahoo.py | 8 |
+| **total** | **101** |
 
 Exit code: 0
 
@@ -172,6 +181,42 @@ CopyFlowAgent on sample OHLCV (token PEPE → symbol AAPL):
   2024-02-15  sell  ExitAlert 0xAAA1 flattened AAPL
 ```
 
+
+## Paper-live (Yahoo AAPL/MSFT, simulated book)
+
+`$ .venv/bin/python -m agentic_trading_lab.live_paper --symbols AAPL,MSFT --cash 100000 --fast 5 --slow 20 --period 3mo` succeeded (exit 0).
+
+**PAPER ONLY — NO REAL ORDERS.** Real Yahoo daily bars; fills applied only to
+the in-memory `PaperBroker`. No Alpaca/Robinhood. Full stdout:
+`LIVE_PAPER_RUN.txt`.
+
+```
+PAPER ONLY — NO REAL ORDERS
+bars           : 63  window=2026-06-12 → 2026-09-11
+risk caps      : max_position=25%  max_daily_loss=3%  max_trades/day=10
+
+Paper-live (risk-capped, simulated)
+  total return : 4.29%
+  max drawdown : 1.99%
+  sharpe       : 2.721
+  trade count  : 2
+  final equity : $104,289.17
+
+Buy-and-hold baseline (AAPL)
+  total return : 14.06%
+  max drawdown : 11.05%
+  sharpe       : 1.855
+  trade count  : 1
+  final equity : $114,058.42
+
+Paper fills:
+  2026-07-30  buy  55.5244 MSFT @ 450.4775  (clipped to 25% cap)
+  2026-08-25  buy  82.4979 AAPL @ 310.0549  (clipped to 25% cap)
+```
+
+Yahoo printed a non-fatal `Crumb fetch rate-limited (HTTP 429), continuing
+without crumb` and still returned 63 aligned daily bars.
+
 ## Key demo metrics
 
 | | MA-crossover | Buy-and-hold |
@@ -205,5 +250,7 @@ about PEPE.
 
 - **PEP 668:** system `pip install -e ".[dev]"` fails with
   `externally-managed-environment`. Workaround: project `.venv` (documented in
-  README). No other blockers. Did not clone the upstream repo. No network,
-  no chain RPC, no LLM keys.
+  README).
+- **Paper-live:** needs `[live]` extra + Yahoo network. Tests stay offline via
+  a mock fetcher. No broker clients, no real-money path, no chain RPC, no LLM
+  keys. Did not clone the upstream repo.
