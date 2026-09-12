@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentic-trading-lab"
-version = "0.3.0"
-description = "Offline playground for LLM-style trading agents, backtests, paper-live sims, and wallet Radar."
+version = "0.4.0"
+description = "Offline playground for LLM-style trading agents, backtests, paper-live sims, persistent paper account, and wallet Radar."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
@@ -28,13 +28,15 @@ live = ["yfinance>=0.2.40"]
 agentic-trading-lab = "agentic_trading_lab.demo:main"
 agentic-trading-radar = "agentic_trading_lab.radar_demo:main"
 agentic-trading-live = "agentic_trading_lab.live_paper:main"
+agentic-trading-optimize = "agentic_trading_lab.optimize_paper:main"
+agentic-trading-trade = "agentic_trading_lab.trade_paper:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["agentic_trading_lab*"]
 
 [tool.setuptools.package-data]
-agentic_trading_lab = ["data/*.csv", "radar/data/*.csv"]
+agentic_trading_lab = ["data/*.csv", "radar/data/*.csv", "state/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

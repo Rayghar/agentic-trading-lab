@@ -1,5 +1,13 @@
 """Backtest engine, metrics, paper-trading, and paper-live simulation."""
 
+from agentic_trading_lab.engine.account import (
+    PaperAccount,
+    StrategyParams,
+    default_account_path,
+    load_account,
+    new_account,
+    save_account,
+)
 from agentic_trading_lab.engine.backtest import BacktestEngine, run_backtest
 from agentic_trading_lab.engine.live_paper import (
     PAPER_BANNER,
@@ -23,4 +31,10 @@ __all__ = [
     "RiskCappedAgent",
     "RiskGuard",
     "RiskLimits",
+    "PaperAccount",
+    "StrategyParams",
+    "default_account_path",
+    "load_account",
+    "new_account",
+    "save_account",
 ]

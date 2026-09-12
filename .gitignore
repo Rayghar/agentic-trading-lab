@@ -5,3 +5,7 @@ __pycache__/
 .pytest_cache/
 dist/
 build/
+# Live paper account state (demo P&L); schema/example under package stay tracked
+data/paper_account.json
+data/paper_account.json.tmp
+**/paper_account.json.tmp

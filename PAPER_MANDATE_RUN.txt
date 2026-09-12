@@ -1,0 +1,42 @@
+PAPER ONLY — NO REAL ORDERS
+Agentic Trading Lab — paper mandate run
+Generated: 2026-09-12T08:12:32Z
+
+Mandate: grow the demo/paper account under RiskLimits (no real broker orders).
+Symbols: AAPL, MSFT | Optimize period: 6mo | Trade period: 3mo
+Score = total_return - 0.5 * max_drawdown
+
+=== Leaderboard (top 5 from optimize_paper) ===
+  #  label                      score    return    max_dd        equity
+------------------------------------------------------------------------
+  1  buy_and_hold(AAPL)        23.60%    29.95%    12.71%  $ 129,951.61
+  2  buy_and_hold(MSFT)        11.96%    23.65%    23.38%  $ 123,648.27
+  3  ma(3/15)                   7.28%     8.64%     2.72%  $ 108,635.08
+  4  ma(10/15)                  7.21%    10.00%     5.58%  $ 109,998.19
+  5  ma(3/20)                   6.30%     7.75%     2.90%  $ 107,750.67
+
+Search winner (optimize): buy_and_hold(AAPL)
+Agent strategy persisted for trade_paper: ma-crossover fast=3 slow=15
+  (best MA on the grid; used because FX trades MA under risk caps)
+
+=== Chosen strategy (post trade_paper) ===
+kind          : ma-crossover
+fast / slow   : 3 / 15
+score         : 5.86%
+total return  : 6.84%
+max drawdown  : 1.96%
+sharpe        : 2.722
+trade count   : 5
+
+=== Paper account equity mark ===
+equity        : $106,839.98
+cash          : $79,057.72
+positions     : {'AAPL': 83.61351383227056}
+initial_cash  : $100,000.00
+P&L mark      : $6,839.98 (6.84%)
+last_run      : trade_paper @ 2026-09-12T08:12:22Z
+account path  : data/paper_account.json (gitignored)
+
+RiskLimits: max_position=25%  max_daily_loss=3%  max_trades/day=10
+
+PAPER ONLY — NO REAL ORDERS

@@ -6,7 +6,7 @@ from agentic_trading_lab.agents.ma_crossover import MovingAverageCrossoverAgent
 from agentic_trading_lab.agents.mock_llm import MockLLMAgent
 from agentic_trading_lab.agents.copy_flow import CopyFlowAgent
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "Bar",

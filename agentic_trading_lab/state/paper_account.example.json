@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "banner": "PAPER ONLY — NO REAL ORDERS",
+  "cash": 100000.0,
+  "positions": {},
+  "equity": 100000.0,
+  "initial_cash": 100000.0,
+  "trades": [],
+  "last_run": {},
+  "symbols": ["AAPL", "MSFT"],
+  "strategy": {
+    "kind": "ma-crossover",
+    "fast": 5,
+    "slow": 20,
+    "symbol": null,
+    "score": null,
+    "total_return": null,
+    "max_drawdown": null,
+    "sharpe": null,
+    "trade_count": null,
+    "final_equity": null
+  },
+  "leaderboard": [],
+  "created_at": "2026-01-01T00:00:00Z",
+  "updated_at": "2026-01-01T00:00:00Z"
+}

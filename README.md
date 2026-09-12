@@ -29,9 +29,16 @@ memecoin sniping, no execution advice.
 - **Paper broker** — snapshot → submit → advance API over the same bars
 - **Paper-live** — real Yahoo OHLCV → MA agent (or any `TradingAgent`) through
   a simulated `PaperBroker` walk with risk caps. **No real orders.**
+- **Persistent paper account** — `data/paper_account.json` (gitignored) stores
+  cash / positions / equity / trades / best strategy; schema under `state/`
+- **Strategy search** — `optimize_paper` grid-searches MA fast/slow (+ B&H),
+  ranks by `return - 0.5*max_dd`, persists the winner for the trading agent
+- **Trade step** — `trade_paper` reloads saved params, runs a risk-capped
+  paper session, and updates the demo P&amp;L mark
 - **Wallet Radar** — synthetic registry, fill tape (memory or sqlite),
   provenance tags, wallet scores, burst/exit alerts
-- **CLI demos** — MA agent on sample OHLCV, Radar on sample fills, paper-live on Yahoo
+- **CLI demos** — MA agent on sample OHLCV, Radar on sample fills, paper-live /
+  optimize / trade on Yahoo
 
 ## Install
 
@@ -56,10 +63,13 @@ will be refused by the OS.
 python -m agentic_trading_lab.demo
 python -m agentic_trading_lab.radar_demo
 python -m agentic_trading_lab.live_paper --symbols AAPL,MSFT --period 3mo
+python -m agentic_trading_lab.optimize_paper --symbols AAPL,MSFT --period 6mo
+python -m agentic_trading_lab.trade_paper --period 3mo
 ```
 
-`live_paper` needs the `[live]` extra and a network path to Yahoo. It still
-only writes to an in-memory paper book.
+`live_paper` / `optimize_paper` / `trade_paper` need the `[live]` extra and a
+network path to Yahoo. They still only write to a simulated paper book (plus
+the gitignored `data/paper_account.json` mark).
 
 ## Tests
 
@@ -114,6 +124,19 @@ print(result.banner, result.metrics, result.final_equity)
 Every CLI printout repeats `PAPER ONLY — NO REAL ORDERS`. If yfinance is
 missing or the download fails, the process exits with a clear error and
 still places no orders.
+
+### Persistent paper mandate (optimize → trade)
+
+```bash
+# Grid-search MA pairs + buy-and-hold; save best into data/paper_account.json
+python -m agentic_trading_lab.optimize_paper --symbols AAPL,MSFT --period 6mo
+
+# One paper-live step with saved best MA params (fallback 5/20); update equity mark
+python -m agentic_trading_lab.trade_paper
+```
+
+Schema / example: `agentic_trading_lab/state/paper_account.schema.json` and
+`paper_account.example.json`. Live state under repo `data/` is gitignored.
 
 ## Wallet Radar (research / paper)
 
@@ -179,12 +202,16 @@ broker.advance()
 agentic_trading_lab/
   agents/          # TradingAgent, MA crossover, mock LLM, CopyFlow
   data/            # CSV loader, GBM generator, Yahoo fetcher, sample_ohlcv.csv
-  engine/          # backtest, metrics, paper broker, paper-live + risk caps
+  engine/          # backtest, metrics, paper broker, paper-live, account
+  state/           # paper_account schema + example JSON
   radar/           # resolver, tape, provenance, judge, burst, exits
   radar/data/      # synthetic wallets.csv + fills.csv
   demo.py          # CLI demo (MA backtest, offline)
   radar_demo.py    # CLI demo (Radar pipeline, offline)
   live_paper.py    # CLI paper-live (Yahoo OHLCV, simulated book only)
+  optimize_paper.py# strategy search → persist best params
+  trade_paper.py   # risk-capped step with saved params → update account
+data/              # gitignored live paper_account.json
 tests/
 ```
 

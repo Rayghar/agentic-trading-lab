@@ -177,6 +177,8 @@ class PaperLiveResult:
     buy_and_hold_equity_curve: list[tuple[str, float]] = field(default_factory=list)
     initial_cash: float = 0.0
     final_equity: float = 0.0
+    final_cash: float = 0.0
+    final_positions: dict[str, float] = field(default_factory=dict)
     limits: RiskLimits = field(default_factory=RiskLimits)
     symbols: list[str] = field(default_factory=list)
     banner: str = PAPER_BANNER
@@ -295,6 +297,8 @@ class PaperLiveSession:
             buy_and_hold_equity_curve=bh_curve,
             initial_cash=self.initial_cash,
             final_equity=final,
+            final_cash=float(broker.cash),
+            final_positions=dict(broker.positions),
             limits=self.limits,
             symbols=list(self.symbols),
             banner=PAPER_BANNER,
