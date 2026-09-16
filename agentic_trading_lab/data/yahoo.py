@@ -1,6 +1,10 @@
 """Yahoo Finance OHLCV fetcher (optional ``[live]`` extra).
 
 Market data only. This module never places orders and never talks to a broker.
+
+Accepts equities (``AAPL``) and Yahoo FX tickers (``EURUSD=X``, ``GBPUSD=X``,
+``USDJPY=X``). FX fills elsewhere in this lab are still simulated on those
+bars — not a real FX broker.
 """
 
 from __future__ import annotations
@@ -11,6 +15,9 @@ from typing import Iterable
 from agentic_trading_lab.types import Bar, MarketData
 
 YF_PERIODS = {"1d", "5d", "1mo", "3mo", "6mo", "1y", "2y", "5y", "10y", "ytd", "max"}
+
+# Yahoo forex pairs (rate quotes). Price ≈ FX rate; sizing stays share-like.
+DEFAULT_FX_YAHOO_SYMBOLS = ("EURUSD=X", "GBPUSD=X", "USDJPY=X")
 
 
 class YahooFinanceError(RuntimeError):
@@ -31,6 +38,18 @@ def normalize_period(period: str | int) -> str:
         if int(text) <= 0:
             raise YahooFinanceError("period day count must be positive")
         return f"{text}d"
+    return text
+
+
+def normalize_yahoo_symbol(symbol: str) -> str:
+    """Normalize a Yahoo ticker (equities or FX like ``EURUSD=X``).
+
+    Uppercases and strips whitespace; preserves Yahoo FX ``=X`` suffixes.
+    """
+
+    text = str(symbol).strip().upper()
+    if not text:
+        raise YahooFinanceError("symbol must be non-empty")
     return text
 
 
@@ -157,14 +176,15 @@ def fetch_yahoo_ohlcv(
 ) -> MarketData:
     """Fetch aligned OHLCV bars from Yahoo Finance via yfinance.
 
+    ``symbols`` may be equities or Yahoo FX tickers (e.g. ``EURUSD=X``).
     Raises :class:`YahooFinanceError` if yfinance is missing, the network fails,
     or a requested symbol has no usable data. Never places orders.
     """
 
     if isinstance(symbols, str):
-        symbols = [part.strip().upper() for part in symbols.split(",") if part.strip()]
+        symbols = [normalize_yahoo_symbol(part) for part in symbols.split(",") if part.strip()]
     else:
-        symbols = [str(part).strip().upper() for part in symbols if str(part).strip()]
+        symbols = [normalize_yahoo_symbol(part) for part in symbols if str(part).strip()]
     if not symbols:
         raise YahooFinanceError("At least one symbol is required")
 

@@ -1,0 +1,47 @@
+PAPER ONLY — NO REAL ORDERS
+Agentic Trading Lab — FX paper book run
+Generated: 2026-09-16T08:09:54+01:00 (Africa/Lagos)
+
+Mandate: parallel FX demo book under RiskLimits (no real broker / FX-dealer orders).
+Pairs: EURUSD=X, GBPUSD=X, USDJPY=X | Optimize period: 6mo | Trade period: 3mo
+Score = total_return - 0.5 * max_drawdown
+Fills: simulated on Yahoo FX bars (price = rate). Not a real FX broker.
+Sizing: share-like on rate quotes (pip/lot sizing not modeled).
+
+=== Leaderboard (top 5 from optimize_paper_fx) ===
+  #  label                         score    return    max_dd        equity
+------------------------------------------------------------------------
+  1  buy_and_hold(GBPUSD=X)       -0.00%     1.61%     3.22%  $ 101,606.78
+  2  ma(8/40)                     -0.64%    -0.16%     0.96%  $  99,844.27
+  3  ma(10/30)                    -0.64%    -0.12%     1.03%  $  99,878.06
+  4  ma(10/40)                    -0.66%    -0.20%     0.93%  $  99,804.39
+  5  buy_and_hold(EURUSD=X)       -1.06%     0.87%     3.85%  $ 100,865.17
+
+Search winner (optimize): buy_and_hold(GBPUSD=X)
+Agent strategy persisted for trade_paper_fx: ma-crossover fast=8 slow=40
+  (best MA on the grid; trade step runs MA under risk caps)
+
+=== Chosen strategy (post trade_paper_fx) ===
+kind          : ma-crossover
+fast / slow   : 8 / 40
+score         : 0.00%
+total return  : 0.00%
+max drawdown  : 0.00%
+sharpe        : 0.000
+trade count   : 0
+note          : no MA crossover fills on 3mo Yahoo FX window (67 bars)
+
+=== FX paper account equity mark ===
+book / class  : fx / forex
+equity        : $100,000.00
+cash          : $100,000.00
+positions     : {}
+initial_cash  : $100,000.00
+P&L mark      : $0.00 (0.00%)
+last_run      : trade_paper_fx @ 2026-09-16T07:09:30Z
+account path  : data/paper_account_fx.json (gitignored)
+equity book   : data/paper_account.json left intact (separate)
+
+RiskLimits: max_position=25%  max_daily_loss=3%  max_trades/day=10
+
+PAPER ONLY — NO REAL ORDERS

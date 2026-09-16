@@ -112,3 +112,28 @@ def test_from_dict_tolerates_partial() -> None:
     acct = PaperAccount.from_dict({"cash": 1.0, "equity": 1.0})
     assert acct.cash == 1.0
     assert isinstance(acct.strategy, StrategyParams)
+
+
+def test_fx_account_defaults_and_roundtrip(tmp_path: Path) -> None:
+    from agentic_trading_lab.engine.account import (
+        DEFAULT_FX_SYMBOLS,
+        default_fx_account_path,
+        new_account,
+        save_account,
+        load_account,
+    )
+
+    assert "EURUSD=X" in DEFAULT_FX_SYMBOLS
+    assert default_fx_account_path().name == "paper_account_fx.json"
+    acct = new_account(book="fx", asset_class="forex")
+    assert acct.symbols == list(DEFAULT_FX_SYMBOLS)
+    assert acct.book == "fx"
+    assert acct.asset_class == "forex"
+    assert acct.cash == 100_000.0
+    path = tmp_path / "paper_account_fx.json"
+    save_account(acct, path)
+    loaded = load_account(path)
+    assert loaded.book == "fx"
+    assert loaded.asset_class == "forex"
+    assert loaded.symbols[0] == "EURUSD=X"
+

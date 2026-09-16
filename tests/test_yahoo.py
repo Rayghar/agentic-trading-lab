@@ -5,10 +5,12 @@ from __future__ import annotations
 import pytest
 
 from agentic_trading_lab.data.yahoo import (
+    DEFAULT_FX_YAHOO_SYMBOLS,
     YahooFinanceError,
     fetch_yahoo_ohlcv,
     market_data_from_symbol_bars,
     normalize_period,
+    normalize_yahoo_symbol,
 )
 from tests.conftest import bars_from_closes
 
@@ -134,3 +136,46 @@ def test_fetch_builds_market_data_from_fake_frame(monkeypatch) -> None:
 def test_fetch_rejects_blank_symbols() -> None:
     with pytest.raises(YahooFinanceError, match="At least one"):
         fetch_yahoo_ohlcv("  ,  ")
+
+
+def test_normalize_yahoo_symbol_fx_suffix() -> None:
+    assert normalize_yahoo_symbol("eurusd=x") == "EURUSD=X"
+    assert normalize_yahoo_symbol(" GBPUSD=X ") == "GBPUSD=X"
+    assert "EURUSD=X" in DEFAULT_FX_YAHOO_SYMBOLS
+    with pytest.raises(YahooFinanceError):
+        normalize_yahoo_symbol("  ")
+
+
+def test_fetch_accepts_fx_style_symbols(monkeypatch) -> None:
+    class FakeHist:
+        empty = False
+
+        def __init__(self, rows):
+            self._rows = rows
+
+        def iterrows(self):
+            return iter(self._rows)
+
+    rows = [
+        ("2024-01-02", {"Open": 1.08, "High": 1.09, "Low": 1.07, "Close": 1.085, "Volume": 0}),
+        ("2024-01-03", {"Open": 1.085, "High": 1.09, "Low": 1.08, "Close": 1.088, "Volume": 0}),
+    ]
+
+    class FakeTicker:
+        def __init__(self, symbol: str) -> None:
+            self.symbol = symbol
+
+        def history(self, **_kwargs):
+            return FakeHist(rows)
+
+    class FakeYF:
+        Ticker = FakeTicker
+
+    monkeypatch.setattr(
+        "agentic_trading_lab.data.yahoo._import_yfinance", lambda: FakeYF
+    )
+    data = fetch_yahoo_ohlcv(["EURUSD=X", "GBPUSD=X"], period="5d")
+    assert data.symbols == ["EURUSD=X", "GBPUSD=X"]
+    assert len(data) == 2
+    assert data.bars["EURUSD=X"][0].close == pytest.approx(1.085)
+

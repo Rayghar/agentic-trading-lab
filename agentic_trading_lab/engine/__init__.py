@@ -1,9 +1,12 @@
 """Backtest engine, metrics, paper-trading, and paper-live simulation."""
 
 from agentic_trading_lab.engine.account import (
+    DEFAULT_FX_ACCOUNT_PATH,
+    DEFAULT_FX_SYMBOLS,
     PaperAccount,
     StrategyParams,
     default_account_path,
+    default_fx_account_path,
     load_account,
     new_account,
     save_account,
@@ -33,7 +36,10 @@ __all__ = [
     "RiskLimits",
     "PaperAccount",
     "StrategyParams",
+    "DEFAULT_FX_ACCOUNT_PATH",
+    "DEFAULT_FX_SYMBOLS",
     "default_account_path",
+    "default_fx_account_path",
     "load_account",
     "new_account",
     "save_account",

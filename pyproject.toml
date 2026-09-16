@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentic-trading-lab"
-version = "0.4.0"
-description = "Offline playground for LLM-style trading agents, backtests, paper-live sims, persistent paper account, and wallet Radar."
+version = "0.5.0"
+description = "Offline playground for LLM-style trading agents, backtests, paper-live sims, equity + FX paper books, and wallet Radar."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
 authors = [{ name = "Agentic Trading Lab" }]
-keywords = ["trading", "agents", "backtest", "paper-trading", "paper-live", "radar"]
+keywords = ["trading", "agents", "backtest", "paper-trading", "paper-live", "forex", "radar"]
 classifiers = [
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
@@ -30,6 +30,8 @@ agentic-trading-radar = "agentic_trading_lab.radar_demo:main"
 agentic-trading-live = "agentic_trading_lab.live_paper:main"
 agentic-trading-optimize = "agentic_trading_lab.optimize_paper:main"
 agentic-trading-trade = "agentic_trading_lab.trade_paper:main"
+agentic-trading-optimize-fx = "agentic_trading_lab.optimize_paper_fx:main"
+agentic-trading-trade-fx = "agentic_trading_lab.trade_paper_fx:main"
 
 [tool.setuptools.packages.find]
 where = ["."]

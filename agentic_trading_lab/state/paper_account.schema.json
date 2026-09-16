@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Rayghar/agentic-trading-lab/paper_account.schema.json",
   "title": "PaperAccount",
-  "description": "Persistent demo/paper account. PAPER ONLY — NO REAL ORDERS.",
+  "description": "Persistent demo/paper account. PAPER ONLY \u2014 NO REAL ORDERS.",
   "type": "object",
   "required": [
     "schema_version",
@@ -17,53 +17,139 @@
     "updated_at"
   ],
   "properties": {
-    "schema_version": { "type": "integer", "const": 1 },
-    "banner": { "type": "string" },
-    "cash": { "type": "number" },
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "banner": {
+      "type": "string"
+    },
+    "cash": {
+      "type": "number"
+    },
     "positions": {
       "type": "object",
-      "additionalProperties": { "type": "number" }
+      "additionalProperties": {
+        "type": "number"
+      }
     },
-    "equity": { "type": "number" },
-    "initial_cash": { "type": "number" },
+    "equity": {
+      "type": "number"
+    },
+    "initial_cash": {
+      "type": "number"
+    },
     "trades": {
       "type": "array",
       "items": {
         "type": "object",
         "properties": {
-          "timestamp": { "type": "string" },
-          "symbol": { "type": "string" },
-          "side": { "type": "string" },
-          "quantity": { "type": "number" },
-          "price": { "type": "number" },
-          "commission": { "type": "number" },
-          "slippage": { "type": "number" }
+          "timestamp": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "price": {
+            "type": "number"
+          },
+          "commission": {
+            "type": "number"
+          },
+          "slippage": {
+            "type": "number"
+          }
         }
       }
     },
-    "last_run": { "type": "object" },
+    "last_run": {
+      "type": "object"
+    },
     "symbols": {
       "type": "array",
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
     },
     "strategy": {
       "type": "object",
       "properties": {
-        "kind": { "type": "string" },
-        "fast": { "type": "integer" },
-        "slow": { "type": "integer" },
-        "symbol": { "type": ["string", "null"] },
-        "score": { "type": ["number", "null"] },
-        "total_return": { "type": ["number", "null"] },
-        "max_drawdown": { "type": ["number", "null"] },
-        "sharpe": { "type": ["number", "null"] },
-        "trade_count": { "type": ["number", "null"] },
-        "final_equity": { "type": ["number", "null"] }
+        "kind": {
+          "type": "string"
+        },
+        "fast": {
+          "type": "integer"
+        },
+        "slow": {
+          "type": "integer"
+        },
+        "symbol": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "score": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "total_return": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_drawdown": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sharpe": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "trade_count": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "final_equity": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
       }
     },
-    "leaderboard": { "type": "array" },
-    "created_at": { "type": "string" },
-    "updated_at": { "type": "string" }
+    "leaderboard": {
+      "type": "array"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string"
+    },
+    "book": {
+      "type": "string",
+      "description": "Paper book id: equity | fx"
+    },
+    "asset_class": {
+      "type": "string",
+      "description": "Asset class: equity | forex"
+    }
   },
   "additionalProperties": true
 }

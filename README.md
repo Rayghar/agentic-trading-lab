@@ -35,6 +35,9 @@ memecoin sniping, no execution advice.
   ranks by `return - 0.5*max_dd`, persists the winner for the trading agent
 - **Trade step** — `trade_paper` reloads saved params, runs a risk-capped
   paper session, and updates the demo P&amp;L mark
+- **Forex paper book** — parallel FX account (`paper_account_fx.json`) on
+  Yahoo pairs (`EURUSD=X`, `GBPUSD=X`, `USDJPY=X`); same RiskLimits; simulated
+  fills on FX rate bars (not a real FX broker)
 - **Wallet Radar** — synthetic registry, fill tape (memory or sqlite),
   provenance tags, wallet scores, burst/exit alerts
 - **CLI demos** — MA agent on sample OHLCV, Radar on sample fills, paper-live /
@@ -65,11 +68,14 @@ python -m agentic_trading_lab.radar_demo
 python -m agentic_trading_lab.live_paper --symbols AAPL,MSFT --period 3mo
 python -m agentic_trading_lab.optimize_paper --symbols AAPL,MSFT --period 6mo
 python -m agentic_trading_lab.trade_paper --period 3mo
+python -m agentic_trading_lab.optimize_paper_fx --period 6mo
+python -m agentic_trading_lab.trade_paper_fx --period 3mo
 ```
 
-`live_paper` / `optimize_paper` / `trade_paper` need the `[live]` extra and a
-network path to Yahoo. They still only write to a simulated paper book (plus
-the gitignored `data/paper_account.json` mark).
+`live_paper` / `optimize_paper` / `trade_paper` / `optimize_paper_fx` /
+`trade_paper_fx` need the `[live]` extra and a network path to Yahoo. They
+still only write to simulated paper books (gitignored
+`data/paper_account.json` and `data/paper_account_fx.json`).
 
 ## Tests
 
@@ -137,6 +143,32 @@ python -m agentic_trading_lab.trade_paper
 
 Schema / example: `agentic_trading_lab/state/paper_account.schema.json` and
 `paper_account.example.json`. Live state under repo `data/` is gitignored.
+
+### Forex paper book (parallel FX account)
+
+**PAPER ONLY — NO REAL ORDERS.** Separate from the equity (AAPL/MSFT) book.
+
+Yahoo FX tickers (`EURUSD=X`, `GBPUSD=X`, `USDJPY=X`) feed the same MA grid
+search and risk-capped paper session. State lives in
+`data/paper_account_fx.json` (gitignored) with `book: fx` /
+`asset_class: forex`. Initial cash defaults to **$100,000** USD notional.
+
+Risk caps reuse equity `RiskLimits` (`max_position_pct=25%`,
+`max_daily_loss_pct=3%`, `max_trades_per_day=10`). Position sizing stays
+**share-like**: Yahoo FX close ≈ exchange rate, so “shares” are rate units
+rather than true pip/lot sizing. **Fills are simulated on Yahoo FX bars —
+not a real FX broker.**
+
+```bash
+# Grid-search MA on FX pairs; save best into data/paper_account_fx.json
+python -m agentic_trading_lab.optimize_paper_fx --period 6mo
+
+# Risk-capped FX paper step with saved params; update FX equity mark
+python -m agentic_trading_lab.trade_paper_fx --period 3mo
+```
+
+Equity `optimize_paper` / `trade_paper` and `data/paper_account.json` are
+unchanged. FX example: `agentic_trading_lab/state/paper_account_fx.example.json`.
 
 ## Wallet Radar (research / paper)
 
@@ -209,9 +241,11 @@ agentic_trading_lab/
   demo.py          # CLI demo (MA backtest, offline)
   radar_demo.py    # CLI demo (Radar pipeline, offline)
   live_paper.py    # CLI paper-live (Yahoo OHLCV, simulated book only)
-  optimize_paper.py# strategy search → persist best params
-  trade_paper.py   # risk-capped step with saved params → update account
-data/              # gitignored live paper_account.json
+  optimize_paper.py# strategy search → persist best params (equity)
+  trade_paper.py   # risk-capped step with saved params → update equity account
+  optimize_paper_fx.py  # FX strategy search → paper_account_fx.json
+  trade_paper_fx.py     # FX risk-capped step → update FX account
+data/              # gitignored paper_account.json + paper_account_fx.json
 tests/
 ```
 

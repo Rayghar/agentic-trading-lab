@@ -20,6 +20,10 @@ DEFAULT_INITIAL_CASH = 100_000.0
 # Repo-root ``data/paper_account.json`` (sibling of the package directory).
 _PACKAGE_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ACCOUNT_PATH = _PACKAGE_ROOT / "data" / "paper_account.json"
+DEFAULT_FX_ACCOUNT_PATH = _PACKAGE_ROOT / "data" / "paper_account_fx.json"
+
+DEFAULT_EQUITY_SYMBOLS = ["AAPL", "MSFT"]
+DEFAULT_FX_SYMBOLS = ["EURUSD=X", "GBPUSD=X", "USDJPY=X"]
 
 SCHEMA_VERSION = 1
 
@@ -82,7 +86,7 @@ class PaperAccount:
     equity: float = DEFAULT_INITIAL_CASH
     trades: list[dict[str, Any]] = field(default_factory=list)
     last_run: dict[str, Any] = field(default_factory=dict)
-    symbols: list[str] = field(default_factory=lambda: ["AAPL", "MSFT"])
+    symbols: list[str] = field(default_factory=lambda: list(DEFAULT_EQUITY_SYMBOLS))
     strategy: StrategyParams = field(default_factory=StrategyParams)
     created_at: str = ""
     updated_at: str = ""
@@ -90,6 +94,8 @@ class PaperAccount:
     initial_cash: float = DEFAULT_INITIAL_CASH
     leaderboard: list[dict[str, Any]] = field(default_factory=list)
     banner: str = "PAPER ONLY — NO REAL ORDERS"
+    book: str = "equity"  # "equity" | "fx"
+    asset_class: str = "equity"  # "equity" | "forex"
 
     def __post_init__(self) -> None:
         if not self.created_at:
@@ -115,6 +121,8 @@ class PaperAccount:
             "symbols": list(self.symbols),
             "strategy": self.strategy.to_dict(),
             "leaderboard": list(self.leaderboard),
+            "book": self.book,
+            "asset_class": self.asset_class,
             "created_at": self.created_at,
             "updated_at": self.updated_at,
         }
@@ -127,7 +135,7 @@ class PaperAccount:
             equity=float(raw.get("equity", raw.get("cash", DEFAULT_INITIAL_CASH))),
             trades=list(raw.get("trades") or []),
             last_run=dict(raw.get("last_run") or {}),
-            symbols=[str(s) for s in (raw.get("symbols") or ["AAPL", "MSFT"])],
+            symbols=[str(s) for s in (raw.get("symbols") or list(DEFAULT_EQUITY_SYMBOLS))],
             strategy=StrategyParams.from_dict(raw.get("strategy")),
             created_at=str(raw.get("created_at") or ""),
             updated_at=str(raw.get("updated_at") or ""),
@@ -135,6 +143,8 @@ class PaperAccount:
             initial_cash=float(raw.get("initial_cash", DEFAULT_INITIAL_CASH)),
             leaderboard=list(raw.get("leaderboard") or []),
             banner=str(raw.get("banner") or "PAPER ONLY — NO REAL ORDERS"),
+            book=str(raw.get("book") or "equity"),
+            asset_class=str(raw.get("asset_class") or "equity"),
         )
 
 
@@ -142,30 +152,53 @@ def default_account_path() -> Path:
     return DEFAULT_ACCOUNT_PATH
 
 
+def default_fx_account_path() -> Path:
+    return DEFAULT_FX_ACCOUNT_PATH
+
+
 def new_account(
     cash: float = DEFAULT_INITIAL_CASH,
     symbols: list[str] | None = None,
+    *,
+    book: str = "equity",
+    asset_class: str = "equity",
 ) -> PaperAccount:
     now = _utc_now()
+    if symbols is None:
+        symbols = list(DEFAULT_FX_SYMBOLS if book == "fx" or asset_class == "forex" else DEFAULT_EQUITY_SYMBOLS)
     return PaperAccount(
         cash=cash,
         equity=cash,
         initial_cash=cash,
         positions={},
         trades=[],
-        symbols=list(symbols or ["AAPL", "MSFT"]),
+        symbols=list(symbols),
         strategy=StrategyParams(),
         created_at=now,
         updated_at=now,
+        book=book,
+        asset_class=asset_class,
     )
 
 
-def load_account(path: Path | str | None = None) -> PaperAccount:
+def load_account(
+    path: Path | str | None = None,
+    *,
+    default_symbols: list[str] | None = None,
+    book: str = "equity",
+    asset_class: str = "equity",
+    cash: float = DEFAULT_INITIAL_CASH,
+) -> PaperAccount:
     """Load paper account JSON, or return a fresh $100k account if missing."""
 
     target = Path(path) if path is not None else DEFAULT_ACCOUNT_PATH
     if not target.exists():
-        return new_account()
+        return new_account(
+            cash=cash,
+            symbols=default_symbols,
+            book=book,
+            asset_class=asset_class,
+        )
     with target.open("r", encoding="utf-8") as fh:
         raw = json.load(fh)
     if not isinstance(raw, dict):

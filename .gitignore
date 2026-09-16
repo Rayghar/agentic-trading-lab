@@ -9,3 +9,7 @@ build/
 data/paper_account.json
 data/paper_account.json.tmp
 **/paper_account.json.tmp
+data/paper_account_fx.json
+data/paper_account_fx.json.tmp
+**/paper_account_fx.json.tmp
+
