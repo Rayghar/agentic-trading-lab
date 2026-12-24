@@ -288,6 +288,15 @@ data/              # gitignored paper_account.json + paper_account_fx.json + pap
 tests/
 ```
 
+## Quant project library
+
+30 learning projects (pricing, risk, portfolio, strategies, execution) with one demo command each. PAPER ONLY.
+See [agentic_trading_lab/quant/README.md](agentic_trading_lab/quant/README.md).
+
+```bash
+python -m agentic_trading_lab.quant.run list
+```
+
 ## License
 
 MIT
