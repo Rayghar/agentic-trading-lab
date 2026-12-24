@@ -300,6 +300,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-daily-loss-pct", type=float, default=0.03)
     parser.add_argument("--max-trades-per-day", type=int, default=10)
     parser.add_argument("--dd-penalty", type=float, default=DD_PENALTY)
+    parser.add_argument(
+        "--robustness",
+        action="store_true",
+        help="also print overfitting (PBO) and deflated Sharpe checks for the MA grid",
+    )
     return parser
 
 
@@ -332,6 +337,11 @@ def main(argv: list[str] | None = None, *, fetcher: Fetcher | None = None) -> in
     )
     report = format_leaderboard(candidates, top=args.top)
     print(report)
+
+    if args.robustness:
+        from agentic_trading_lab.lab.ma_check import ma_robustness
+
+        print(ma_robustness(data, symbols, ma_grid(), initial_cash=args.cash, limits=limits))
 
     if not candidates:
         print("No candidates evaluated.", file=sys.stderr)

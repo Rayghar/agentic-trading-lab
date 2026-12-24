@@ -1,0 +1,14 @@
+[
+  {
+    "id": "S09-NQ",
+    "strategy": "S09",
+    "instrument": "NQ",
+    "params": {
+      "ratio": 0.705,
+      "trend": false,
+      "n": 2,
+      "r": 2
+    },
+    "promoted_on": "2026-12-24"
+  }
+]

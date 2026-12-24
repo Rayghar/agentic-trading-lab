@@ -20,3 +20,6 @@ data/historical/
 data/paper_account_orb.json
 data/paper_account_orb.json.tmp
 **/paper_account_orb.json.tmp
+
+data/lab_cache/
+data/paper_books/

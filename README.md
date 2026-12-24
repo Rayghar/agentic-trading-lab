@@ -195,6 +195,18 @@ routine around 9:00 PM WAT (after the 14:30 ET exit).
 python -m agentic_trading_lab.trade_paper_orb
 ```
 
+### Strategy lab (video strategies, robustness checks, promoted paper books)
+
+**Paper only.** Coded Motion King / AtifHussainOG models, backtested on Yahoo bars.
+
+```bash
+python -m agentic_trading_lab.lab.research --refresh   # leaderboard -> reports/ (rewrites the promoted list)
+python -m agentic_trading_lab.lab.books                # daily run of promoted books -> data/paper_books/
+python -m agentic_trading_lab.optimize_paper --robustness
+```
+
+See `reports/strategy_leaderboard.md` for results, rules and approximations.
+
 ## Wallet Radar (research / paper)
 
 Copy-flow *intelligence* over a **synthetic** tape. Not a live scanner.
