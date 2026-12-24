@@ -23,3 +23,8 @@ data/paper_account_orb.json.tmp
 
 data/lab_cache/
 data/paper_books/
+
+# Quant library output (charts, cache) and its paper books
+quant_output/
+data/paper_account_quant_*.json
+data/paper_account_quant_*.json.tmp

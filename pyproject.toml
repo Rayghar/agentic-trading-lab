@@ -23,6 +23,7 @@ dependencies = []
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
 live = ["yfinance>=0.2.40"]
+quant = ["numpy>=1.26", "pandas>=2.1", "scipy>=1.11", "matplotlib>=3.8", "yfinance>=0.2.40"]
 
 [project.scripts]
 agentic-trading-lab = "agentic_trading_lab.demo:main"
@@ -39,7 +40,7 @@ where = ["."]
 include = ["agentic_trading_lab*"]
 
 [tool.setuptools.package-data]
-agentic_trading_lab = ["data/*.csv", "radar/data/*.csv", "state/*.json"]
+agentic_trading_lab = ["quant/*.md", "data/*.csv", "radar/data/*.csv", "state/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
