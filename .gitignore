@@ -28,3 +28,6 @@ data/paper_books/
 quant_output/
 data/paper_account_quant_*.json
 data/paper_account_quant_*.json.tmp
+
+# Ten-signals TikTok study: Binance 1m cache (rebuild with python -m agentic_trading_lab.signals10.research)
+data/signals10_cache/
