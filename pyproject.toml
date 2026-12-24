@@ -32,6 +32,7 @@ agentic-trading-optimize = "agentic_trading_lab.optimize_paper:main"
 agentic-trading-trade = "agentic_trading_lab.trade_paper:main"
 agentic-trading-optimize-fx = "agentic_trading_lab.optimize_paper_fx:main"
 agentic-trading-trade-fx = "agentic_trading_lab.trade_paper_fx:main"
+agentic-trading-trade-orb = "agentic_trading_lab.trade_paper_orb:main"
 
 [tool.setuptools.packages.find]
 where = ["."]

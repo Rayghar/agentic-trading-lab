@@ -70,6 +70,7 @@ python -m agentic_trading_lab.optimize_paper --symbols AAPL,MSFT --period 6mo
 python -m agentic_trading_lab.trade_paper --period 3mo
 python -m agentic_trading_lab.optimize_paper_fx --period 6mo
 python -m agentic_trading_lab.trade_paper_fx --period 3mo
+python -m agentic_trading_lab.trade_paper_orb
 ```
 
 `live_paper` / `optimize_paper` / `trade_paper` / `optimize_paper_fx` /
@@ -170,6 +171,30 @@ python -m agentic_trading_lab.trade_paper_fx --period 3mo
 Equity `optimize_paper` / `trade_paper` and `data/paper_account.json` are
 unchanged. FX example: `agentic_trading_lab/state/paper_account_fx.example.json`.
 
+### Nasdaq ORB paper book (opening-range breakout)
+
+**PAPER ONLY — NO REAL ORDERS.** Third, separate book: Nasdaq futures 30-minute
+opening-range breakout on Yahoo `NQ=F` intraday bars (5m, ~60 days rolling).
+State: `data/paper_account_orb.json` (gitignored), report: `PAPER_ORB_RUN.txt`.
+
+Rules: opening range = high/low of 09:30-10:00 America/New_York; first breakout
+of the day enters long above the high or short below the low; one trade per day;
+flat at the 14:30 ET open at the latest; if stop and target fall in the same 5m
+bar the stop is assumed; no filter. Default variant `primary`: stop = 2x range,
+target = 2.5x stop. Also simulated: `alt_target` (stop 2x range, target 2.5x
+range) and `example` (stop at the opposite side of the range, target 2x range).
+
+Sizing: $100k start, risk <= 1% of equity per trade including exit slippage and
+commission, integer contracts; NQ ($20/pt) first, MNQ ($2/pt) if NQ rounds to 0;
+skip the day if even 1 MNQ exceeds the risk cap. Costs: $2.50 round-trip
+commission per contract, 1 tick (0.25) slippage per side. Each run re-simulates
+the rolling window from $100k, like the other books. Intended for a weekday
+routine around 9:00 PM WAT (after the 14:30 ET exit).
+
+```bash
+python -m agentic_trading_lab.trade_paper_orb
+```
+
 ## Wallet Radar (research / paper)
 
 Copy-flow *intelligence* over a **synthetic** tape. Not a live scanner.
@@ -245,7 +270,9 @@ agentic_trading_lab/
   trade_paper.py   # risk-capped step with saved params → update equity account
   optimize_paper_fx.py  # FX strategy search → paper_account_fx.json
   trade_paper_fx.py     # FX risk-capped step → update FX account
-data/              # gitignored paper_account.json + paper_account_fx.json
+  trade_paper_orb.py    # Nasdaq ORB paper book → paper_account_orb.json + PAPER_ORB_RUN.txt
+  engine/orb.py    # ORB simulation engine (variants, futures costs, sizing)
+data/              # gitignored paper_account.json + paper_account_fx.json + paper_account_orb.json
 tests/
 ```
 

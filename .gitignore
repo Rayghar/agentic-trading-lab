@@ -13,3 +13,10 @@ data/paper_account_fx.json
 data/paper_account_fx.json.tmp
 **/paper_account_fx.json.tmp
 
+.env
+
+data/historical/
+
+data/paper_account_orb.json
+data/paper_account_orb.json.tmp
+**/paper_account_orb.json.tmp

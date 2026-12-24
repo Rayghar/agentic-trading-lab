@@ -1,0 +1,67 @@
+PAPER ONLY — NO REAL ORDERS
+Agentic Trading Lab — Nasdaq opening-range breakout (ORB) paper book run
+Generated: 2026-12-24T15:11:52+01:00 (Africa/Lagos)
+
+Strategy: 30-min opening range 09:30-10:00 ET; first breakout long above high / short below low;
+one trade per day; flat at 14:30 ET open at the latest; stop assumed if stop+target in same bar;
+no filter. Source: @thatonequant TikTok (genetic-algorithm settings; failed 2 of 3 robustness tests).
+Data: Yahoo Finance NQ=F 5m bars, period 60d; RTH window 2026-10-14 to 2026-12-23 (50 trading days).
+Account: $100,000.00 start; risk <= 1.00% of equity per trade; integer contracts (NQ $20/pt, MNQ $2/pt fallback); $2.50 RT commission/contract; 1 tick (0.25) slippage per side.
+
+=== Variants ===
+variant     trades   win%      net P&L   return   maxDD     PF  Sharpe   avgR  rejects
+--------------------------------------------------------------------------------------
+primary*        26  61.5%    $1,434.00    1.43%   1.89%   1.27    1.12   0.05       22
+alt_target      26  61.5%    $1,270.00    1.27%   1.89%   1.24    1.05   0.05       22
+example         47  48.9%    $1,187.00    1.19%   5.06%   1.08    0.54  -0.01        1
+  primary    : stop 2x range, target 2.5x stop (=5x range) [stated settings, default]
+  alt_target : stop 2x range, target 2.5x range [alternative reading]
+  example    : stop at opposite side of range, target 2x range [transcript example]
+  * = variant stored as the book
+  rejects = breakout days skipped because even 1 MNQ would risk more than the cap
+
+=== Buy-and-hold NQ (same window, RTH first open -> last close) ===
+  2026-10-14 open 30,551.25 -> 2026-12-23 close 28,143.50
+  price return -7.88%  ($92,118.98 on $100,000.00)
+  1 NQ contract held: $-48,155.00
+  max drawdown 16.71%  Sharpe -0.96
+
+=== Book (primary) trades ===
+  2026-10-14 short 1 MNQ=F rng  195.00 in 10:10   30465.50 out 14:30   30173.75 time_exit_1430           net     $581.00 R  0.74
+  2026-10-15 long  1 MNQ=F rng  237.00 in 10:10   29859.75 out 14:30   29968.75 time_exit_1430           net     $215.50 R  0.23
+  2026-10-16 short 1 MNQ=F rng  243.50 in 10:10   29802.00 out 14:30   29413.75 time_exit_1430           net     $774.00 R  0.79
+  2026-10-19 short 2 MNQ=F rng  123.75 in 10:00   29683.00 out 11:20   29931.00 stop                     net    $-997.00 R -1.00
+  2026-10-20 long  1 MNQ=F rng  241.50 in 10:00   29633.50 out 14:30   29745.75 time_exit_1430           net     $222.00 R  0.23
+  2026-10-21 long  1 MNQ=F rng  146.50 in 10:00   29917.75 out 14:30   30082.00 time_exit_1430           net     $326.00 R  0.55
+  2026-10-22 long  1 MNQ=F rng  134.25 in 10:00   29570.50 out 10:30   29301.50 stop                     net    $-540.50 R -1.00
+  2026-10-23 long  1 MNQ=F rng  188.50 in 10:00   29175.75 out 14:30   29183.75 time_exit_1430           net      $13.50 R  0.02
+  2026-10-26 long  1 MNQ=F rng  169.00 in 10:15   29334.50 out 14:30   29494.75 time_exit_1430           net     $318.00 R  0.47
+  2026-10-27 short 1 MNQ=F rng  164.00 in 10:10   29523.50 out 12:00   29852.00 stop                     net    $-659.50 R -1.00
+  2026-10-29 long  1 MNQ=F rng  225.50 in 11:30   29630.75 out 14:30   29471.25 time_exit_1430           net    $-321.50 R -0.36
+  2026-10-30 short 1 MNQ=F rng  192.25 in 10:20   28668.00 out 14:30   28303.75 time_exit_1430           net     $726.00 R  0.94
+  2026-11-02 long  2 MNQ=F rng  110.50 in 10:10   28749.75 out 12:40   28528.25 stop                     net    $-891.00 R -1.00
+  2026-11-03 long  1 MNQ=F rng  170.00 in 10:40   28386.00 out 14:30   28331.25 time_exit_1430           net    $-112.00 R -0.16
+  2026-11-11 long  1 MNQ=F rng  227.00 in 10:40   28426.25 out 14:30   28567.50 time_exit_1430           net     $280.00 R  0.31
+  2026-11-16 short 1 MNQ=F rng  230.50 in 10:00   27485.50 out 14:30   27359.50 time_exit_1430           net     $249.50 R  0.27
+  2026-11-17 short 1 MNQ=F rng  154.00 in 10:05   27196.75 out 14:30   26969.75 time_exit_1430           net     $451.50 R  0.73
+  2026-11-19 short 1 MNQ=F rng  218.00 in 10:10   27619.75 out 14:30   26835.75 time_exit_1430           net   $1,565.50 R  1.79
+  2026-11-30 short 1 MNQ=F rng  170.25 in 10:10   26929.50 out 14:30   27138.00 time_exit_1430           net    $-419.50 R -0.61
+  2026-12-03 long  1 MNQ=F rng  231.75 in 10:15   27527.25 out 14:30   27572.50 time_exit_1430           net      $88.00 R  0.09
+  2026-12-07 long  1 MNQ=F rng  230.25 in 10:05   26640.75 out 14:30   26422.25 time_exit_1430           net    $-439.50 R -0.48
+  2026-12-11 short 1 MNQ=F rng  199.25 in 10:00   25964.75 out 11:15   26363.75 stop                     net    $-800.50 R -1.00
+  2026-12-15 short 1 MNQ=F rng  240.75 in 10:00   26303.00 out 14:30   26274.50 time_exit_1430           net      $54.50 R  0.06
+  2026-12-16 long  1 MNQ=F rng  240.25 in 10:10   26418.25 out 14:30   26558.75 time_exit_1430           net     $278.50 R  0.29
+  2026-12-18 long  1 MNQ=F rng  241.00 in 10:20   27760.50 out 14:30   28057.50 time_exit_1430           net     $591.50 R  0.61
+  2026-12-22 short 1 MNQ=F rng  170.25 in 10:05   27691.00 out 14:30   27749.75 time_exit_1430           net    $-120.00 R -0.18
+  risk-rejected days: 2026-11-04, 2026-11-05, 2026-11-06, 2026-11-09, 2026-11-10, 2026-11-12, 2026-11-13, 2026-11-18, 2026-11-20, 2026-11-24, 2026-11-25, 2026-11-27, 2026-12-01, 2026-12-02, 2026-12-04, 2026-12-08, 2026-12-09, 2026-12-10, 2026-12-14, 2026-12-17, 2026-12-21, 2026-12-23
+
+=== ORB paper account ===
+  equity    : $101,434.00
+  position  : flat
+  account   : /workspace/agentic-trading-lab/data/paper_account_orb.json (gitignored)
+
+Caveats: ~60 days of Yahoo 5m history only; 5m bars cannot order events inside a bar
+(stop assumed when stop and target share a bar); Yahoo NQ=F is a continuous front-month
+series; entry assumes a stop order at the range edge.
+
+PAPER ONLY — NO REAL ORDERS
